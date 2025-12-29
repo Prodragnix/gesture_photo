@@ -8,7 +8,7 @@ mp_hands=mp.solutions.hands
 hands=mp_hands.Hands(min_detection_confidence=0.7,min_tracking_confidence=0.7)
 mp_draw=mp.solutions.drawing_utils
 
-filters=[None,'SEPIA','GRAYSCALE','NEGATIVE','BLUR']
+filters=['NONE','SEPIA','GRAYSCALE','NEGATIVE','BLUR']
 current_filter=0
 
 
@@ -66,22 +66,21 @@ while True:
             cv2.circle(img,(middle_x,middle_y),10,(255,0,0),cv2.FILLED)
             cv2.circle(img,(ring_x,ring_y),10,(255,0,0),cv2.FILLED)
             cv2.circle(img,(pinky_x,pinky_y),10,(255,0,0),cv2.FILLED)
+            cv2.putText(img,f'{filters[current_filter]}',(frame_width-300,50),cv2.FONT_HERSHEY_COMPLEX,1,(0,0,0),2)
             current_time=time.time()
             if abs(thumb_x-index_x)<30 and abs(thumb_y-index_y)<30:
                 if current_time-last_action_time>bounce_time:
-                    cv2.putText(img,'Picture Caputured!',(50,50),cv2.FONT_HERSHEY_COMPLEX,1,(0,255,0),2)
+                    cv2.putText(img,'Picture Captured!',(50,50),cv2.FONT_HERSHEY_COMPLEX,1,(0,255,0),2)
                     cv2.imwrite(f'picture_{int(time.time())}.jpg',img)
                     print('Picture Saved!')
+                    last_action_time=current_time
             elif abs(thumb_x-middle_x)<30 and abs(thumb_y-middle_y)<30 or abs(thumb_x-ring_x)<30 and abs(thumb_y-ring_y)<30 or abs(thumb_x-pinky_x)<30 and abs(thumb_y-pinky_y)<30:
                 if current_time-last_action_time>bounce_time:
                     current_filter=(current_filter+1)%len(filters)
-                    last_action_time=current_time
                     print(f'Switch to filter:{filters[current_filter]}')
+                    last_action_time=current_time
     filtered_image=apply_filter(img,filters[current_filter])
-    if filters[current_filter]=='GRAYSCALE':
-        cv2.imshow('Gesture controlled app',cv2.cvtColor(filtered_image,cv2.COLOR_GRAY2BGR))
-    else:
-        cv2.imshow('Gesture Controlled App',filtered_image)
+    cv2.imshow('Gesture Controlled App',filtered_image)
     if cv2.waitKey(1)&0xFF==ord('q'):
         break
 cap.release()
